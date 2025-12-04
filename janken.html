@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>じゃんけん</title>
+  <link href="https://fonts.googleapis.com/css?family=Noto+Sans+JP" rel="stylesheet" />
+  <link rel="stylesheet" href="css/janken.css">
+</head>
+
+<body>
+  <main>
+
+    <section>
+      <h1>じゃんけん</h1>
+    </section>
+
+    <section id="computer">
+      <p>コンピュータの手は？？</p>
+    </section>
+
+    <section id="victory">
+      <p>勝敗は？？</p>
+    </section>
+    <section id="winCount">
+      <p>現在の勝ち数：0 勝</p>
+    </section>
+
+    <section>
+      <button id="button0">グー</button>
+      <button id="button1">チョキ</button>
+      <button id="button2">パー</button>
+    </section>
+
+  </main>
+  <!-- Javascriptを短縮して書く際に入れる -->
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+
+  <!-- グーの場合 -->
+  <script>
+    let winCount = 0; // 勝った回数を記録する変数
+  </script>
+
+  <script>
+    //ボタンを押したら表示されるようにする
+    $("#button0").on("click", function () {
+      // 0-2までの数字を出す
+      const randomNumber = Math.floor(Math.random() * 3);
+      console.log(randomNumber);
+      // alert(randomNumber);
+
+      //   $(`セレクタ名`).on(`イベント名`, function () {
+      //   `実行したい処理（メソッド）`;
+      // });
+
+      if (randomNumber === 0) {
+        // alert("👊");
+        $("#computer").text("👊");//$を使うときは短縮の記載を忘れない
+      } else if (randomNumber === 1) {
+        // alert("✌️");
+        $("#computer").text("✌️");
+      } else if (randomNumber === 2) {
+        // alert("✋");
+        $("#computer").text("✋");
+      }
+
+      // 勝敗のルールを作成
+      if (randomNumber == 0 && button0) {
+        // console.log("あいこ");
+        $("#victory").text("あいこ");
+      } else if (randomNumber == 1 && button0) {
+        $("#victory").text("🏅");
+        winCount++; // ← 勝ち数を増やす
+        $("#winCount").text("現在の勝ち数：" + winCount + " 勝");
+
+      } else {
+        // console.log("😭");
+        $("#victory").text("😭");
+      }
+
+    });
+
+  </script>
+
+  <!-- チョキの場合 -->
+  <script>
+    //ボタンを押したら表示されるようにする
+    $("#button1").on("click", function () {
+      // 0-2までの数字を出す
+      const randomNumber = Math.floor(Math.random() * 3);
+      console.log(randomNumber);
+      // alert(randomNumber);
+
+      if (randomNumber === 0) {
+        // alert("👊");
+        $("#computer").text("👊");//$を使うときは短縮の記載を忘れない
+      } else if (randomNumber === 1) {
+        // alert("✌️");
+        $("#computer").text("✌️");
+      } else if (randomNumber === 2) {
+        // alert("✋");
+        $("#computer").text("✋");
+      }
+
+      // 勝敗のルールを作成
+      if (randomNumber == 0 && button1) {
+        // console.log("😭");
+        $("#victory").text("😭");
+      } else if (randomNumber == 1 && button0) {
+        // console.log("あいこ");
+        $("#victory").text("あいこ");
+
+      } else {
+        $("#victory").text("🏅");
+        winCount++;
+        $("#winCount").text("現在の勝ち数：" + winCount + " 勝");
+      }
+
+    });
+
+
+  </script>
+
+  <!-- パーの場合 -->
+  <script>
+    //ボタンを押したら表示されるようにする
+    $("#button2").on("click", function () {
+      // 0-2までの数字を出す
+      const randomNumber = Math.floor(Math.random() * 3);
+      console.log(randomNumber);
+      // alert(randomNumber);
+
+     if (randomNumber == 0 && button2) {
+        $("#victory").text("🏅");
+        winCount++;
+        $("#winCount").text("現在の勝ち数：" + winCount + " 勝");
+      } else if (randomNumber === 1) {
+        // alert("✌️");
+        $("#computer").text("✌️");
+      } else if (randomNumber === 2) {
+        // alert("✋");
+        $("#computer").text("✋");
+      }
+
+      // 勝敗のルールを作成
+      if (randomNumber == 0 && button2) {
+        // console.log("🏅");
+        $("#victory").text("🏅");
+      } else if (randomNumber == 1 && button0) {
+        // console.log("😭");
+        $("#victory").text("😭");
+
+      } else {
+        // console.log("あいこ");
+        $("#victory").text("あいこ");
+      }
+
+    });
+
+  </script>
+
+</body>
+
+</html>
