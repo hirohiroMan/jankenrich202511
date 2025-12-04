@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+  <meta charset="utf-8">
+  <title>ブラックジャック（BET付き）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    :root {
+      --table-green: #0b6b3a;
+      --table-dark: #064024;
+      --card-bg: #ffffff;
+      --card-border: #dddddd;
+      --card-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      --text: #f9fafb;
+      --accent: #fbbf24;
+      --danger: #f97373;
+      --btn-bg: #1f2933;
+      --btn-bg-alt: #2563eb;
+      --btn-bg-danger: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        "Noto Sans JP", sans-serif;
+      background: radial-gradient(circle at top, #14532d 0, #020617 55%, #020617 100%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .table {
+      background: radial-gradient(circle at center, var(--table-green), var(--table-dark));
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      padding: 20px 22px 26px;
+      max-width: 960px;
+      width: 100%;
+      border: 3px solid rgba(249, 250, 251, 0.12);
+    }
+
+    .title-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .title-area h1 {
+      font-size: clamp(20px, 3vw, 26px);
+      margin: 0;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .title-area .badge {
+      font-size: 12px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(248, 250, 252, 0.35);
+      white-space: nowrap;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: #e5e7eb;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-bar span.highlight {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .hands {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 720px) {
+      .hands {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+    }
+
+    .hand {
+      border-radius: 18px;
+      padding: 10px 12px 14px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      position: relative;
+    }
+
+    .hand-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .hand-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+
+    .hand-total {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .hand-total span {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      min-height: 102px;
+    }
+
+    .card {
+      width: 68px;
+      height: 96px;
+      background: var(--card-bg);
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      padding: 5px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #111827;
+      font-weight: 600;
+    }
+
+    .card .rank {
+      font-size: 18px;
+    }
+
+    .card .suit {
+      font-size: 16px;
+    }
+
+    .card .rank.bottom,
+    .card .suit.bottom {
+      transform: rotate(180deg);
+      align-self: flex-end;
+    }
+
+    .card.center-suit {
+      justify-content: center;
+      align-items: center;
+      font-size: 26px;
+    }
+
+    .card.red {
+      color: #dc2626;
+    }
+
+    .card-back {
+      width: 68px;
+      height: 96px;
+      border-radius: 8px;
+      background: repeating-linear-gradient(45deg,
+          #1d4ed8,
+          #1d4ed8 4px,
+          #0f172a 4px,
+          #0f172a 8px);
+      border: 2px solid #e5e7eb;
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-back::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 6px;
+      border: 2px solid rgba(248, 250, 252, 0.8);
+    }
+
+    .card-back::after {
+      content: "BJ";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 22px;
+      color: rgba(248, 250, 252, 0.94);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .bet {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      font-size: 13px;
+    }
+
+    .bet span {
+      opacity: 0.9;
+    }
+
+    .bet input {
+      width: 90px;
+      border-radius: 999px;
+      border: none;
+      padding: 4px 8px;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 14px;
+      border: 1px solid rgba(15, 23, 42, 0.8);
+      background: var(--btn-bg);
+      color: #f9fafb;
+      cursor: pointer;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.08s ease;
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--btn-bg-alt), #4ade80);
+      border-color: #1d4ed8;
+    }
+
+    .btn.danger {
+      background: linear-gradient(135deg, var(--btn-bg-danger), #f97316);
+      border-color: #7f1d1d;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .btn:not(:disabled):hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .result {
+      min-width: 180px;
+      text-align: right;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .result span {
+      font-weight: 700;
+    }
+
+    .result.win span {
+      color: #4ade80;
+    }
+
+    .result.lose span {
+      color: var(--danger);
+    }
+
+    .result.push span {
+      color: var(--accent);
+    }
+
+    .rules {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #e5e7eb;
+      opacity: 0.9;
+    }
+
+    .rules ul {
+      padding-left: 18px;
+      margin: 4px 0 0;
+    }
+
+    .rules li {
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="table">
+    <div class="title-area">
+      <h1>Blackjack</h1>
+      <div class="badge">BET機能付き / ディーラーは17以上でスタンド</div>
+    </div>
+
+    <div class="status-bar">
+      <div>山札：<span id="deck-count" class="highlight">0</span> 枚</div>
+      <div>ラウンド：<span id="round-number" class="highlight">0</span></div>
+      <div>残高：<span id="balance" class="highlight">¥1,000</span></div>
+    </div>
+
+    <div class="hands">
+      <section class="hand" id="dealer-area">
+        <div class="hand-header">
+          <div class="hand-name">Dealer</div>
+          <div class="hand-total">合計：<span id="dealer-total">?</span></div>
+        </div>
+        <div class="cards" id="dealer-cards"></div>
+      </section>
+
+      <section class="hand" id="player-area">
+        <div class="hand-header">
+          <div class="hand-name">Player</div>
+          <div class="hand-total">合計：<span id="player-total">0</span></div>
+        </div>
+        <div class="cards" id="player-cards"></div>
+      </section>
+    </div>
+
+    <div class="controls">
+      <div class="buttons">
+        <label class="bet">
+          <span>BET：</span>
+          <input id="bet" type="number" min="10" step="10" value="100">
+        </label>
+        <button id="btn-hit" class="btn primary">Hit（もう1枚）</button>
+        <button id="btn-stand" class="btn">Stand（勝負）</button>
+        <button id="btn-new" class="btn danger">New Game</button>
+      </div>
+      <div id="result" class="result"><span>BET を入力して New Game を押してください</span></div>
+    </div>
+
+    <div class="rules">
+      <strong>ルール（簡易）</strong>
+      <ul>
+        <li>初期残高は ¥1,000。BETは残高の範囲内で指定してください。</li>
+        <li>J/Q/K は 10。A は 1 または 11（有利な方）。</li>
+        <li>プレイヤーは Hit / Stand のみ（スプリット・ダブルダウンなし）。</li>
+        <li>ディーラーは 17 以上になるまでカードを引き続けます。</li>
+        <li>ブラックジャック（最初の2枚で21）で勝利した場合、1.5倍の払い戻しになります。</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // ===== データ構造 =====
+    const suits = ["♠", "♥", "♦", "♣"];
+    const ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+
+    let deck = [];
+    let playerHand = [];
+    let dealerHand = [];
+    let isPlayerTurn = false;
+    let round = 0;
+
+    let balance = 1000;      // 残高
+    let currentBet = 100;    // 現在のBET
+    const MIN_BET = 10;      // 最低BET
+
+    // DOM要素
+    const elDeckCount = document.getElementById("deck-count");
+    const elRound = document.getElementById("round-number");
+    const elDealerCards = document.getElementById("dealer-cards");
+    const elPlayerCards = document.getElementById("player-cards");
+    const elDealerTotal = document.getElementById("dealer-total");
+    const elPlayerTotal = document.getElementById("player-total");
+    const elResult = document.getElementById("result");
+    const elBalance = document.getElementById("balance");
+    const betInput = document.getElementById("bet");
+    const btnHit = document.getElementById("btn-hit");
+    const btnStand = document.getElementById("btn-stand");
+    const btnNew = document.getElementById("btn-new");
+
+    // ===== 山札作成＆シャッフル =====
+    function createDeck() {
+      const d = [];
+      for (const suit of suits) {
+        for (const rank of ranks) {
+          d.push({ suit, rank });
+        }
+      }
+      return d;
+    }
+
+    function shuffleDeck(d) {
+      for (let i = d.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [d[i], d[j]] = [d[j], d[i]];
+      }
+    }
+
+    function drawCard() {
+      return deck.shift();
+    }
+
+    // ===== 点数計算 =====
+    function cardValue(rank) {
+      if (rank === "A") return 11;
+      if (["K", "Q", "J"].includes(rank)) return 10;
+      return parseInt(rank, 10);
+    }
+
+    function handValue(hand) {
+      let total = 0;
+      let aces = 0;
+      for (const card of hand) {
+        total += cardValue(card.rank);
+        if (card.rank === "A") aces++;
+      }
+      while (total > 21 && aces > 0) {
+        total -= 10;
+        aces--;
+      }
+      return total;
+    }
+
+    function isBlackjack(hand) {
+      return hand.length === 2 && handValue(hand) === 21;
+    }
+
+    // ===== 表示処理 =====
+    function renderHands(showDealerHole = false) {
+      elDeckCount.textContent = deck.length.toString();
+
+      // Dealer
+      elDealerCards.innerHTML = "";
+      dealerHand.forEach((card, index) => {
+        if (index === 0 && !showDealerHole && isPlayerTurn) {
+          const back = document.createElement("div");
+          back.className = "card-back";
+          elDealerCards.appendChild(back);
+        } else {
+          elDealerCards.appendChild(createCardElement(card));
+        }
+      });
+
+      // Player
+      elPlayerCards.innerHTML = "";
+      playerHand.forEach(card => {
+        elPlayerCards.appendChild(createCardElement(card));
+      });
+
+      elPlayerTotal.textContent = handValue(playerHand);
+      elDealerTotal.textContent = showDealerHole || !isPlayerTurn
+        ? handValue(dealerHand)
+        : "？";
+    }
+
+    function createCardElement(card) {
+      const div = document.createElement("div");
+      const isRed = (card.suit === "♥" || card.suit === "♦");
+      div.className = "card" + (isRed ? " red" : "");
+      const rankTop = document.createElement("div");
+      rankTop.className = "rank";
+      rankTop.textContent = card.rank;
+      const suitTop = document.createElement("div");
+      suitTop.className = "suit";
+      suitTop.textContent = card.suit;
+      const suitCenter = document.createElement("div");
+      suitCenter.className = "suit center-suit";
+      suitCenter.textContent = card.suit;
+      const rankBottom = document.createElement("div");
+      rankBottom.className = "rank bottom";
+      rankBottom.textContent = card.rank;
+      const suitBottom = document.createElement("div");
+      suitBottom.className = "suit bottom";
+      suitBottom.textContent = card.suit;
+
+      div.appendChild(rankTop);
+      div.appendChild(suitTop);
+      div.appendChild(suitCenter);
+      div.appendChild(rankBottom);
+      div.appendChild(suitBottom);
+      return div;
+    }
+
+    function setButtonsState(state) {
+      if (state === "playing") {
+        btnHit.disabled = false;
+        btnStand.disabled = false;
+        betInput.disabled = true;
+      } else {
+        btnHit.disabled = true;
+        btnStand.disabled = true;
+        betInput.disabled = false;
+      }
+    }
+
+    function setResult(message, type) {
+      elResult.className = "result " + (type || "");
+      elResult.innerHTML = "<span>" + message + "</span>";
+    }
+
+    function updateBalanceDisplay() {
+      elBalance.textContent = "¥" + balance.toLocaleString();
+    }
+
+    // ===== ゲーム進行 =====
+    function startRound() {
+      deck = createDeck();
+      shuffleDeck(deck);
+
+      playerHand = [];
+      dealerHand = [];
+      isPlayerTurn = true;
+
+      // 2枚ずつ配る
+      playerHand.push(drawCard());
+      dealerHand.push(drawCard());
+      playerHand.push(drawCard());
+      dealerHand.push(drawCard());
+
+      setButtonsState("playing");
+      setResult("BET ¥" + currentBet.toLocaleString() + " でプレイ中。Hit か Stand を選んでください。");
+      renderHands(false);
+
+      const playerTotal = handValue(playerHand);
+      const dealerTotal = handValue(dealerHand);
+
+      // ナチュラルブラックジャックの自動判定
+      if (playerTotal === 21) {
+        isPlayerTurn = false;
+        finishRound();
+      }
+    }
+
+    function playerHit() {
+      if (!isPlayerTurn) return;
+      playerHand.push(drawCard());
+      renderHands(false);
+      const total = handValue(playerHand);
+      if (total > 21) {
+        isPlayerTurn = false;
+        finishRound();
+      }
+    }
+
+    function playerStand() {
+      if (!isPlayerTurn) return;
+      isPlayerTurn = false;
+      dealerTurn();
+    }
+
+    function dealerTurn() {
+      renderHands(true);
+      let dealerTotal = handValue(dealerHand);
+      while (dealerTotal < 17) {
+        dealerHand.push(drawCard());
+        dealerTotal = handValue(dealerHand);
+        renderHands(true);
+      }
+      finishRound();
+    }
+
+    function finishRound() {
+      setButtonsState("finished");
+      renderHands(true);
+
+      const playerTotal = handValue(playerHand);
+      const dealerTotal = handValue(dealerHand);
+      const playerBJ = isBlackjack(playerHand);
+      const dealerBJ = isBlackjack(dealerHand);
+
+      let resultText = "";
+      let resultType = "";
+
+      if (playerTotal > 21) {
+        // プレイヤーバースト
+        balance -= currentBet;
+        resultText = "あなたはバーストしました。あなたの負けです。";
+        resultType = "lose";
+      } else if (dealerTotal > 21) {
+        // ディーラーバースト
+        balance += currentBet;
+        resultText = "ディーラーがバーストしました。あなたの勝ちです！";
+        resultType = "win";
+      } else if (playerBJ && !dealerBJ) {
+        // プレイヤーのみブラックジャック
+        const win = Math.floor(currentBet * 1.5);
+        balance += win;
+        resultText = "ブラックジャック！ ¥" + win.toLocaleString() + " の勝ちです！";
+        resultType = "win";
+      } else if (!playerBJ && dealerBJ) {
+        // ディーラーのみブラックジャック
+        balance -= currentBet;
+        resultText = "ディーラーがブラックジャック。あなたの負けです。";
+        resultType = "lose";
+      } else if (playerTotal > dealerTotal) {
+        // 普通の勝ち
+        balance += currentBet;
+        resultText = "あなたの勝ちです！ (" + playerTotal + " vs " + dealerTotal + ")";
+        resultType = "win";
+      } else if (playerTotal < dealerTotal) {
+        // 普通の負け
+        balance -= currentBet;
+        resultText = "あなたの負けです。(" + playerTotal + " vs " + dealerTotal + ")";
+        resultType = "lose";
+      } else {
+        // 引き分け
+        resultText = "引き分け（Push）です。(" + playerTotal + " vs " + dealerTotal + ")";
+        resultType = "push";
+      }
+
+      updateBalanceDisplay();
+      resultText += "（残高: ¥" + balance.toLocaleString() + "）";
+      setResult(resultText, resultType);
+
+      if (balance <= 0) {
+        setResult("残高が 0 になりました。リロードして新しく遊んでください。", "lose");
+      }
+    }
+
+    function newGame() {
+      if (balance <= 0) {
+        setResult("残高がありません。ページをリロードしてやり直してください。", "lose");
+        return;
+      }
+
+      const betValue = parseInt(betInput.value, 10);
+      if (isNaN(betValue) || betValue < MIN_BET) {
+        setResult("BET は最低 ¥" + MIN_BET + " 以上の整数で入力してください。", "lose");
+        return;
+      }
+      if (betValue > balance) {
+        setResult("BET が残高を超えています。現在の残高: ¥" + balance.toLocaleString(), "lose");
+        return;
+      }
+
+      currentBet = betValue;
+      round++;
+      elRound.textContent = round.toString();
+      startRound();
+    }
+
+    // ===== イベント設定 =====
+    btnHit.addEventListener("click", playerHit);
+    btnStand.addEventListener("click", playerStand);
+    btnNew.addEventListener("click", newGame);
+
+    // 初期状態
+    setButtonsState("finished");
+    updateBalanceDisplay();
+    betInput.value = currentBet;
+    setResult("BET を入力して「New Game」でゲーム開始。初期残高は ¥" + balance.toLocaleString() + " です。");
+    elDeckCount.textContent = "0";
+    elRound.textContent = "0";
+  </script>
+</body>
+
+</html>
